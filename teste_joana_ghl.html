@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste Prático GHL — Joana</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f10;
+    --surface: #1a1a1c;
+    --surface2: #242428;
+    --border: #2e2e34;
+    --accent: #7c5cfc;
+    --accent-soft: #7c5cfc22;
+    --green: #22c55e;
+    --green-soft: #22c55e18;
+    --orange: #f97316;
+    --orange-soft: #f9731618;
+    --red: #ef4444;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .progress-bar {
+    width: 160px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 48px 40px 80px;
+  }
+
+  .intro {
+    margin-bottom: 56px;
+  }
+
+  .intro h1 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  .intro h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .intro p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 520px;
+  }
+
+  .scenario {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .scenario.done { border-color: var(--green); }
+  .scenario.active { border-color: var(--accent); }
+
+  .scenario-header {
+    padding: 20px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+
+  .scenario-header:hover { background: var(--surface2); }
+
+  .scenario-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    padding-top: 2px;
+    min-width: 28px;
+  }
+
+  .scenario.done .scenario-num { color: var(--green); }
+
+  .scenario-meta {
+    flex: 1;
+  }
+
+  .scenario-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .tag-wf { background: var(--accent-soft); color: var(--accent); }
+  .tag-op { background: var(--orange-soft); color: var(--orange); }
+  .tag-task { background: var(--green-soft); color: var(--green); }
+  .tag-mixed { background: #ffffff10; color: #aaa; }
+
+  .scenario-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .scenario-difficulty {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 18px;
+    padding-top: 2px;
+    transition: transform 0.2s;
+  }
+
+  .scenario.open .chevron { transform: rotate(90deg); }
+
+  .scenario-body {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 24px;
+    background: var(--bg);
+  }
+
+  .scenario.open .scenario-body { display: block; }
+
+  .client-quote {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-style: italic;
+    color: #c8c8e0;
+    font-size: 15px;
+  }
+
+  .client-quote strong {
+    display: block;
+    font-style: normal;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .tasks-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .task-item:hover { background: var(--surface2); }
+  .task-item.checked { border-color: var(--green); background: var(--green-soft); }
+
+  .task-check {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+    font-size: 11px;
+  }
+
+  .task-item.checked .task-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+  }
+
+  .task-text {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .task-item.checked .task-text {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .prompt-box {
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-top: 20px;
+  }
+
+  .prompt-box-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prompt-box p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: var(--mono);
+    white-space: pre-wrap;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 7px 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    font-size: 12px;
+    font-family: var(--mono);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .copy-btn:hover { background: var(--accent); color: #fff; }
+
+  .done-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: var(--sans);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .done-btn:hover { border-color: var(--green); color: var(--green); }
+  .scenario.done .done-btn { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+
+  .scoreboard {
+    margin-top: 56px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    background: var(--surface);
+  }
+
+  .scoreboard h3 {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .score-display {
+    font-size: 48px;
+    font-family: var(--mono);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .score-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .level-badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">weTURN.<span>ON</span> · GHL Prático</div>
+  <div class="progress-wrap">
+    <span id="prog-text">0 / 7</span>
+    <div class="progress-bar"><div class="progress-fill" id="prog-bar"></div></div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Teste de <em>situações reais</em></h1>
+    <p>Cada cenário é um cliente a falar contigo. Executa na conta de testes. Marca cada tarefa quando fizeres. Se precisares de ajuda para construir algo, copia o prompt para o Claude Code.</p>
+  </div>
+
+  <!-- SCENARIO 1 -->
+  <div class="scenario active open" id="s1" data-done="false">
+    <div class="scenario-header" onclick="toggle('s1')">
+      <div class="scenario-num">01</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-wf">Workflow</span>
+        <div class="scenario-title">"Quando alguém preenche o meu formulário, quero receber um aviso imediato."</div>
+        <div class="scenario-difficulty">Nível · Básico</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "Tenho um formulário de contacto no site. Quando alguém o preenche, quero receber logo um email a avisar-me. E queria que a lead ficasse marcada para eu saber que ainda não falei com ela."
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s1">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um workflow com trigger "Form Submitted" ligado a um formulário real na conta de testes</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona uma ação de notificação interna (Internal Notification) para o owner receber email</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona a tag <code>por-contactar</code> ao contacto no mesmo workflow</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Publica o workflow e testa com um preenchimento real — confirma que o contacto aparece em "Workflow History" com estado Completed</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>Cria um workflow no GoHighLevel que:
+- Trigger: Form Submitted (qualquer formulário)
+- Ação 1: Internal Notification por email ao owner do contacto com o assunto "Nova lead: {{contact.full_name}}"
+- Ação 2: Add Tag "por-contactar"
+Dá-me os passos exatos onde clicar na interface do GHL para construir isto, sem pular nenhum passo.</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s1')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCENARIO 2 -->
+  <div class="scenario" id="s2" data-done="false">
+    <div class="scenario-header" onclick="toggle('s2')">
+      <div class="scenario-num">02</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-op">Oportunidades</span>
+        <div class="scenario-title">"Quero que os leads do WhatsApp entrem automaticamente no meu pipeline, mas sem duplicar quem já é cliente."</div>
+        <div class="scenario-difficulty">Nível · Intermédio</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "Recebo muitas mensagens pelo WhatsApp. Quero que quando uma pessoa manda mensagem pela primeira vez, entre no pipeline de Vendas na fase 'Novo Lead'. Mas se já for cliente, não quero criar oportunidade nenhuma."
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s2">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um pipeline chamado "Vendas" com a fase "Novo Lead" (pode ter mais fases se quiseres)</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um workflow com trigger "Customer Replied" com filtro: canal = WhatsApp</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Antes de criar a oportunidade, adiciona uma condição If/Else: se o contacto TEM a tag <code>cliente</code> → não faz nada (branch Else termina); se NÃO tem → avança</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">No ramo "não é cliente", adiciona ação "Create Opportunity" no pipeline Vendas, fase Novo Lead</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Testa: envia mensagem de um contacto com a tag <code>cliente</code> → confirma que NÃO cria oportunidade. Repete sem a tag → confirma que cria.</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>Cria um workflow no GoHighLevel com esta lógica:
+- Trigger: Customer Replied, filtro canal WhatsApp
+- Condição If/Else: contacto TEM tag "cliente"
+  - Se SIM: End Workflow
+  - Se NÃO: Create Opportunity no pipeline "Vendas", stage "Novo Lead", com nome "Lead WhatsApp - {{contact.full_name}}"
+Explica onde exatamente colocar o filtro de canal no trigger e como configurar a condição de tag no If/Else.</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s2')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCENARIO 3 -->
+  <div class="scenario" id="s3" data-done="false">
+    <div class="scenario-header" onclick="toggle('s3')">
+      <div class="scenario-num">03</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-op">Oportunidades</span>
+        <div class="scenario-title">"Quando fecho uma venda, quero que o cliente entre automaticamente num processo de onboarding."</div>
+        <div class="scenario-difficulty">Nível · Intermédio</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "Tenho um pipeline de Vendas e um pipeline de Onboarding. Quando marco uma oportunidade como 'Ganha' no pipeline de Vendas, quero que automaticamente apareça uma nova oportunidade no pipeline de Onboarding na fase 'Início'. E quero que o cliente receba um email de boas-vindas."
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s3">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um segundo pipeline "Onboarding" com a fase "Início"</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um workflow com trigger "Opportunity Status Changed" → filtro: status = Won, pipeline = Vendas</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona ação "Create Opportunity" no pipeline Onboarding, fase Início</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona ação "Send Email" com assunto "Bem-vindo/a, {{contact.first_name}}!" e corpo personalizado</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Testa: vai ao pipeline de Vendas, marca uma oportunidade como Ganha → confirma que aparece no Onboarding e o email foi enviado (verifica em Email History)</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>Cria um workflow no GoHighLevel que:
+- Trigger: Opportunity Status Changed, com filtro status = Won e pipeline = "Vendas"
+- Ação 1: Create Opportunity no pipeline "Onboarding", stage "Início", nome "Onboarding - {{contact.full_name}}"
+- Ação 2: Send Email com assunto "Bem-vindo/a ao nosso serviço!" e corpo com o nome do contacto em custom value
+Diz-me como configurar o filtro do trigger para só disparar no pipeline certo e não em todos os pipelines.</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s3')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCENARIO 4 -->
+  <div class="scenario" id="s4" data-done="false">
+    <div class="scenario-header" onclick="toggle('s4')">
+      <div class="scenario-num">04</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-task">Tarefas</span>
+        <div class="scenario-title">"Quero ser avisado quando tenho tarefas a vencer hoje para não me esquecer."</div>
+        <div class="scenario-difficulty">Nível · Básico</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "Crio tarefas para mim no GHL mas às vezes esqueço-me. Quero que 30 minutos antes do prazo me chegue uma notificação por email a lembrar-me. Só preciso do meu nome e o título da tarefa."
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s4">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um workflow com trigger "Task Reminder" — configura para disparar 30 minutos antes do due date</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona ação Internal Notification (email) com o texto: "Tarefa a vencer: {{task.title}} — tens 30 minutos."</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Publica o workflow</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria uma tarefa de teste num contacto da conta de testes com due date daqui a ~35 minutos — confirma que o email chega</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>Cria um workflow no GoHighLevel com:
+- Trigger: Task Reminder, configurado para disparar 30 minutos antes do due date
+- Ação: Internal Notification por email ao assigned user com assunto "⏰ Tarefa a vencer em 30 min: {{task.title}}"
+Explica quais os campos obrigatórios que uma tarefa tem de ter para este trigger funcionar e como ligar a tarefa a um contacto corretamente.</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s4')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCENARIO 5 -->
+  <div class="scenario" id="s5" data-done="false">
+    <div class="scenario-header" onclick="toggle('s5')">
+      <div class="scenario-num">05</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-wf">Workflow</span>
+        <div class="scenario-title">"Quando marco uma reunião, o cliente tem de receber confirmação e depois um lembrete no dia anterior."</div>
+        <div class="scenario-difficulty">Nível · Intermédio</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "Uso o calendário do GHL para reuniões. Quando alguém marca, quero que receba logo um email de confirmação. E no dia anterior quero que receba outro email a lembrar. O meu no-show rate está muito alto."
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s5">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria (ou usa existente) um calendário na conta de testes</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria workflow com trigger "Appointment Booked" ligado a esse calendário</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Ação imediata: envia email de confirmação ao contacto com data e hora da reunião (usa custom values de appointment)</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona um Wait: esperar até 1 dia antes do appointment (usa a opção "Wait until" relativa ao appointment date)</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Após o Wait: envia email de lembrete "A sua reunião é amanhã!"</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Testa marcando uma reunião de teste e confirma que o primeiro email chega de imediato</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>Cria um workflow no GoHighLevel para sequência de reunião:
+- Trigger: Appointment Booked, filtro para calendário específico
+- Ação 1 (imediata): Send Email "Reunião confirmada!" com {{appointment.start_time}} e {{appointment.title}}
+- Wait: até 1 dia antes do appointment (explica como configurar um Wait relativo à data do appointment, não um wait fixo)
+- Ação 2: Send Email "Lembrete: a sua reunião é amanhã à {{appointment.start_time}}"
+Qual a diferença entre usar um Wait fixo de X dias vs um Wait relativo à data do appointment? Qual devo usar aqui e porquê?</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s5')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCENARIO 6 -->
+  <div class="scenario" id="s6" data-done="false">
+    <div class="scenario-header" onclick="toggle('s6')">
+      <div class="scenario-num">06</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-mixed">Misto</span>
+        <div class="scenario-title">"Tenho o mesmo contacto com dois pedidos em aberto — como organizo sem confusão?"</div>
+        <div class="scenario-difficulty">Nível · Avançado</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "A Ana Silva é minha cliente e está a pedir dois serviços diferentes ao mesmo tempo — um website e um logo. São vendedores diferentes. Quero gerir as duas coisas separadas sem misturar informação. Como faço isso no GHL?"
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s6">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Com um contacto de teste existente, cria manualmente 2 oportunidades separadas no mesmo pipeline — uma chamada "Website Ana" e outra "Logo Ana"</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Atribui owners diferentes às duas oportunidades (dois utilizadores da conta de testes)</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Confirma que mudar o owner de uma oportunidade NÃO altera o owner da outra nem o owner do contacto</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Adiciona uma nota no contacto a explicar: "Dois pedidos em aberto: website (owner X) e logo (owner Y)" — para que qualquer pessoa que abra o contacto saiba o contexto</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>No GoHighLevel, explica:
+1. Como criar duas oportunidades separadas para o mesmo contacto (pode ter owners diferentes?)
+2. Se eu mudar o owner de uma oportunidade, isso afeta o owner do contacto ou da outra oportunidade?
+3. Qual a melhor forma de deixar contexto partilhado entre os dois vendedores sobre o mesmo contacto (notas, tags, custom fields)?
+Dá exemplos práticos de onde clicar para fazer cada coisa.</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s6')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCENARIO 7 -->
+  <div class="scenario" id="s7" data-done="false">
+    <div class="scenario-header" onclick="toggle('s7')">
+      <div class="scenario-num">07</div>
+      <div class="scenario-meta">
+        <span class="scenario-tag tag-mixed">Misto</span>
+        <div class="scenario-title">"Quero saber quanto tempo demoro a fechar uma lead — do primeiro contacto até ganhar a venda."</div>
+        <div class="scenario-difficulty">Nível · Avançado</div>
+      </div>
+      <div class="chevron">›</div>
+    </div>
+    <div class="scenario-body">
+      <div class="client-quote">
+        <strong>Cliente diz</strong>
+        "Quero perceber se estou a demorar muito a fechar. Às vezes sinto que as leads ficam paradas e não sei onde. Consegues montar algo que me ajude a ver isso?"
+      </div>
+      <div class="tasks-label">O que tens de construir</div>
+      <ul class="task-list" id="tasks-s7">
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Vai ao pipeline de Vendas — na vista de Board, confirma que consegues ver há quantos dias cada oportunidade está na fase atual (o GHL mostra isto nativamente)</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Explora a secção de Relatórios (Reports → Opportunities) e identifica onde está a métrica de "average close time" ou tempo por fase</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Cria um workflow que, quando uma oportunidade passa 7 dias sem mudar de fase, adiciona a tag <code>lead-parada</code> e envia notificação interna ao owner</div>
+        </li>
+        <li class="task-item" onclick="checkTask(this)">
+          <div class="task-check">✓</div>
+          <div class="task-text">Documenta no Notion (ou numa nota de teste) o que encontraste nos Reports — uma frase a dizer ao cliente sobre o que o GHL mostra nativamente vs o que precisaria de ferramenta externa</div>
+        </li>
+      </ul>
+      <div class="prompt-box">
+        <div class="prompt-box-label">⌥ Prompt para Claude Code</div>
+        <p>No GoHighLevel:
+1. Como construo um workflow que deteta uma oportunidade parada há X dias na mesma fase? Que trigger uso? (pista: pode não existir trigger direto para isso — qual é a alternativa?)
+2. O que o GHL mostra nativamente em Reports sobre tempo de ciclo de vendas?
+3. Se o cliente precisar de um relatório mais detalhado (ex: tempo médio por fase), o GHL consegue ou precisa de ferramenta externa como Notion ou um dashboard externo?
+Sê direto — o que dá para fazer só no GHL e o que não dá.</p>
+        <button class="copy-btn" onclick="copyPrompt(this)">↗ Copiar prompt</button>
+      </div>
+      <button class="done-btn" onclick="markDone('s7')">✓ Cenário concluído</button>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <h3>Progresso geral</h3>
+    <div class="score-display" id="score-num">0</div>
+    <div class="score-sub" id="score-sub">de 7 cenários concluídos</div>
+    <div class="level-badge" id="level-badge">A começar</div>
+  </div>
+
+</main>
+
+<script>
+  const state = {};
+
+  function toggle(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+  }
+
+  function checkTask(item) {
+    item.classList.toggle('checked');
+  }
+
+  function markDone(id) {
+    const el = document.getElementById(id);
+    const isDone = el.dataset.done === 'true';
+    el.dataset.done = (!isDone).toString();
+    el.classList.toggle('done', !isDone);
+    updateScore();
+  }
+
+  function updateScore() {
+    const all = document.querySelectorAll('.scenario');
+    let done = 0;
+    all.forEach(s => { if (s.dataset.done === 'true') done++; });
+    const total = all.length;
+
+    document.getElementById('score-num').textContent = done;
+    document.getElementById('score-sub').textContent = `de ${total} cenários concluídos`;
+
+    const pct = (done / total) * 100;
+    document.getElementById('prog-bar').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = `${done} / ${total}`;
+
+    const badge = document.getElementById('level-badge');
+    if (done === 0) badge.textContent = 'A começar';
+    else if (done <= 2) badge.textContent = 'Em progresso';
+    else if (done <= 4) badge.textContent = 'A ganhar ritmo 🔥';
+    else if (done <= 6) badge.textContent = 'Quase lá 💪';
+    else badge.textContent = 'Teste completo ✅';
+  }
+
+  function copyPrompt(btn) {
+    const box = btn.closest('.prompt-box');
+    const text = box.querySelector('p').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ Copiado!';
+      setTimeout(() => { btn.textContent = '↗ Copiar prompt'; }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
